@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "agent_gate_commerce": {
+      "delivery_tracker": "https://courier-peer.agenticweb.example/delivery_tracker"
+    }
+  }
+}

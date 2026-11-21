@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "2026-11",
+  "transport": [
+    "webmcp-navigator-modelContext",
+    "browser-local-actions"
+  ],
+  "network": "agent_gate_commerce",
+  "front_man": "front_desk_coordinator",
+  "tools": [
+    "get_catalog_state",
+    "add_to_cart",
+    "set_cart",
+    "submit_verified_order"
+  ]
+}

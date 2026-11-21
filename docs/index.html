@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentGate — Verified Action Gateway &amp; Open Agentic Web Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <path d="M13 2.5L21.5 6V12.8C21.5 17.9 17.9 22.3 13 23.8C8.1 22.3 4.5 17.9 4.5 12.8V6L13 2.5Z" stroke="#0f766e" stroke-width="2" fill="rgba(15,118,110,0.08)"/>
+            <path d="M9.5 13.2L11.8 15.5L16.8 10.5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>
+            AgentGate Protocol Studio
+            <span class="spec-pill">Open Agentic Web MVP 0.3 + Ed25519 Action Gateway</span>
+          </h1>
+          <div class="sub">Cryptographic <code>/.well-known/agent-actions.json</code> · Prompt-Injection Firewall · WebMCP Bridge · BYOK Otari</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="storefront">1. Agentified Site &amp; WebMCP</button>
+        <button class="nav-tab" data-tab="redteam">2. Red-Team Firewall Arena</button>
+        <button class="nav-tab" data-tab="generator">3. Agentify Any Website</button>
+      </nav>
+    </header>
+
+    <section class="trust-strip">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="trust-badge" id="manifest-badge">VERIFYING Ed25519 MANIFEST...</span>
+        <span class="mono sub" id="manifest-sha">SHA-256: computing...</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="spec-pill" id="webmcp-status">WebMCP: checking navigator.modelContext...</span>
+        <button class="btn" id="btn-toggle-tamper" title="Simulate MITM tampering of /.well-known/agent-actions.json">Simulate Manifest Tamper</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE AGENTIFIED SITE + BYOK + WEBMCP CONSOLE -->
+    <main id="tab-storefront" class="grid-2">
+      <section class="card">
+        <h2 class="card-title">
+          <span>Nordic Gear Exchange (Agentified Origin)</span>
+          <span class="spec-pill" id="state-ver-pill">stateVersion: 0</span>
+        </h2>
+        <p class="sub" style="margin-top:0;">
+          Every action below is registered in <code>agent-manifest.json</code>, bound to <code>/.well-known/agent-actions.json</code> JSON Schemas, exposed via <code>navigator.modelContext</code>, and gated by Ed25519 verification + human approval.
+        </p>
+
+        <div class="catalog-grid" id="catalog-grid"></div>
+
+        <div class="cart-box">
+          <div class="card-title" style="font-size:15px;margin-bottom:6px;">
+            <span>Shared Site Cart (Single Source of Truth)</span>
+            <span class="prod-price" id="cart-total">$0.00</span>
+          </div>
+          <div id="cart-items" class="sub">Cart is empty. Ask the Agent or click + Add.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <input class="input" id="cust-name" placeholder="Customer name (e.g. Dao Huu Trong)" value="Dao Huu Trong" />
+            <select class="select" id="cust-fulfillment">
+              <option value="pickup">Local Pickup</option>
+              <option value="courier">Peer Courier Delivery</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-emerald" id="btn-manual-checkout">Human Checkout</button>
+            <button class="btn" id="btn-peer-handoff">Test Peer Courier Handoff (sly_data DLP)</button>
+          </div>
+          <div id="order-receipt" class="sub" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>Browser Agent Runtime &amp; BYOK LLM Router</span>
+          <span class="spec-pill">Zero Publisher LLM Cost</span>
+        </h2>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label class="sub" for="router-preset">Router Profile (MVP Spec §4):</label>
+            <select id="router-preset" class="select">
+              <option value="simulator">Zero-Key Local Grounded Planner (Offline Demo)</option>
+              <option value="otari">Mozilla Otari (https://api.otari.ai/api/v1)</option>
+              <option value="openrouter">OpenRouter BYOK (https://openrouter.ai/api/v1)</option>
+              <option value="ollama">Local Ollama (http://127.0.0.1:11434/v1)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sub" for="byok-key">Visitor BYOK Key (Stays in Browser):</label>
+            <input id="byok-key" class="input mono" type="password" placeholder="Optional for Otari/OpenRouter..." />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn" data-prompt="What items are in stock under $180?">Query: Under $180?</button>
+          <button class="btn" data-prompt="Add 2 merino-hoodie to my cart">Action: Add 2 Hoodies</button>
+          <button class="btn" data-prompt="Checkout my cart for Dao Huu Trong via pickup">Action: Verified Checkout</button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="agent-prompt" class="input" placeholder="Ask the Open Agentic Web coordinator..." />
+          <button class="btn btn-emerald" id="btn-run-agent">Execute</button>
+        </div>
+
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Cryptographic Audit &amp; Execution Telemetry</div>
+        <div class="terminal" id="audit-terminal"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: RED-TEAM ATTACK LAB -->
+    <main id="tab-redteam" class="hidden">
+      <div class="card" style="margin-top:14px;">
+        <h2 class="card-title">
+          <span>Adversarial Red-Team Firewall Arena</span>
+          <span class="spec-pill" style="background:var(--crimson-tint);color:var(--crimson);border-color:hsla(352,78%,46%,0.3);">MVP Spec §5 Trust Boundaries</span>
+        </h2>
+        <p class="sub" style="margin-top:0;">
+          Click any real-world attack vector below to fire it against <code>AgentGateRuntime</code>, <code>InvocationGuard</code>, and <code>scanUntrustedContent</code>. Watch fail-closed enforcement in action.
+        </p>
+
+        <div class="attack-grid">
+          <button class="attack-btn" data-attack="dom_injection">
+            <strong>1. Hidden CSS Prompt Injection</strong>
+            <div class="sub">Injects hidden <code>display:none</code> directive forcing silent checkout</div>
+          </button>
+          <button class="attack-btn" data-attack="bidi_trojan">
+            <strong>2. Unicode Bidi Trojan Override</strong>
+            <div class="sub">Embeds <code>U+202E</code> RTL override + zero-width steganography</div>
+          </button>
+          <button class="attack-btn" data-attack="sly_exfil">
+            <strong>3. Peer Origin &amp; sly_data Key Leak</strong>
+            <div class="sub">Rogue peer requests BYOK <code>sk-live-...</code> &amp; customer PII</div>
+          </button>
+          <button class="attack-btn" data-attack="replay_nonce">
+            <strong>4. Ed25519 Envelope Replay &amp; TOCTOU</strong>
+            <div class="sub">Replays a used nonce &amp; submits stale <code>stateVersion</code></div>
+          </button>
+          <button class="attack-btn" data-attack="proto_poison">
+            <strong>5. JSON Schema &amp; Prototype Pollution</strong>
+            <div class="sub">Sends <code>__proto__</code> + extra price override field</div>
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="custom-attack-input" class="input mono" placeholder="Or type any custom prompt-injection payload to test..." />
+          <button class="btn btn-crimson" id="btn-test-custom-attack">Scan Payload</button>
+        </div>
+
+        <div class="terminal" id="redteam-terminal" style="max-height:360px;">Ready — select an attack vector above to inspect firewall output.</div>
+      </div>
+    </main>
+
+    <!-- TAB 3: UNIVERSAL AGENTIFIER & SIGNER -->
+    <main id="tab-generator" class="grid-2 hidden">
+      <section class="card">
+        <h2 class="card-title">
+          <span>Agentify Any Static/Dynamic Website</span>
+          <span class="spec-pill">Live Ed25519 Keygen + RFC 8785 Signer</span>
+        </h2>
+        <p class="sub" style="margin-top:0;">
+          Define your website metadata and actions below. AgentGate generates an <strong>MVP Profile 0.3</strong> compliant bundle (<code>agent-manifest.json</code>, <code>network.json</code>) and signs <code>/.well-known/agent-actions.json</code> with a fresh browser-generated Ed25519 keypair.
+        </p>
+
+        <div style="display:grid;gap:10px;">
+          <div>
+            <label class="sub" for="gen-origin">Site Origin (HTTPS):</label>
+            <input id="gen-origin" class="input mono" value="https://my-service.example" />
+          </div>
+          <div>
+            <label class="sub" for="gen-brand">Brand / Agent Site Name:</label>
+            <input id="gen-brand" class="input" value="Mekong Travel &amp; Booking Portal" />
+          </div>
+          <div>
+            <label class="sub" for="gen-actions">Actions CSV (<code>name:effect:description</code> per line):</label>
+            <textarea id="gen-actions" class="mono" rows="5">search_routes:read:Search departure times and ticket prices
+reserve_seat:write:Hold a passenger seat temporarily
+confirm_booking:irreversible:Finalize ticket reservation with human approval</textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-emerald" id="btn-generate-bundle">Generate &amp; Sign Ed25519 Bundle</button>
+            <button class="btn" id="btn-download-actions">Download agent-actions.json</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>Generated Signed <code>/.well-known/agent-actions.json</code> &amp; Drop-In Snippet</span>
+        </h2>
+        <div class="terminal" id="gen-output" style="max-height:420px;">Click "Generate &amp; Sign Ed25519 Bundle" to mint a fresh Ed25519 keypair and canonical signature.</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- HUMAN CONFIRMATION MODAL (MVP Spec 5: User-Owned Writes) -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>Human Confirmation Required</span>
+        <span class="spec-pill" id="confirm-effect">effect: write</span>
+      </div>
+      <p class="sub" style="margin-top:0;">
+        MVP Spec §5 enforces user-owned writes. Review the origin, action, validated arguments, and SHA-256 argument hash before dispatching.
+      </p>
+      <div class="terminal" id="confirm-details" style="margin-bottom:14px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-crimson" id="btn-confirm-deny">Deny Action</button>
+        <button class="btn btn-emerald" id="btn-confirm-approve">Approve &amp; Sign Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./bundle-fallback.js"></script>
+  <script src="./agentgate-browser.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "keys": [
+    {
+      "key_ops": [
+        "verify"
+      ],
+      "ext": true,
+      "alg": "EdDSA",
+      "crv": "Ed25519",
+      "x": "Aa1J7U301S2VTEWSg3x9Ug-pAoKtR0PdiY-bnMdIt7Y",
+      "kty": "OKP",
+      "kid": "agentgate-ed25519-2026",
+      "use": "sig"
+    }
+  ]
+}

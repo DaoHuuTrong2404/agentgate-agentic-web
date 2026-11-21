@@ -1,0 +1,152 @@
+{
+  "specVersion": "agent-actions/1.0",
+  "origin": "https://daohuutrong2404.github.io",
+  "publisher": "AgentGate Protocol Lab (MIT)",
+  "jwksUri": "./.well-known/jwks.json",
+  "securityPolicy": {
+    "failClosedOnTamper": true,
+    "slyDataDefault": "deny",
+    "promptInjectionFirewall": "agentgate-dlp-v1",
+    "replayWindowSeconds": 120
+  },
+  "actions": [
+    {
+      "name": "get_catalog_state",
+      "effect": "read",
+      "confirmationRequired": false,
+      "idempotencyRequired": false,
+      "rateLimitPerSession": 60,
+      "description": "Read current product catalog, inventory stock, cart items, total USD, and stateVersion.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "add_to_cart",
+      "effect": "write",
+      "confirmationRequired": true,
+      "idempotencyRequired": false,
+      "rateLimitPerSession": 25,
+      "description": "Add 1..20 units of an in-stock catalog item to the cart.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "quantity"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "enum": [
+              "nordic-shell",
+              "merino-hoodie",
+              "titanium-flask",
+              "keycap-mono"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "set_cart",
+      "effect": "write",
+      "confirmationRequired": true,
+      "idempotencyRequired": false,
+      "rateLimitPerSession": 25,
+      "description": "Replace the entire cart item list atomically.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sku",
+                "quantity"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "enum": [
+                    "nordic-shell",
+                    "merino-hoodie",
+                    "titanium-flask",
+                    "keycap-mono"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "submit_verified_order",
+      "effect": "irreversible",
+      "confirmationRequired": true,
+      "idempotencyRequired": true,
+      "rateLimitPerSession": 5,
+      "description": "Submit a simulated checkout locked to expectedStateVersion with explicit user confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "customerName",
+          "fulfillment",
+          "expectedStateVersion"
+        ],
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "fulfillment": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "courier"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "expectedStateVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ],
+  "signature": {
+    "alg": "EdDSA",
+    "crv": "Ed25519",
+    "kid": "agentgate-ed25519-2026",
+    "canonicalization": "RFC8785-JCS",
+    "payloadSha256": "jCQdRYLbB4a22ZCn2Em8V7HpduyUb00xJtyRwagH9OA",
+    "signedAt": "2026-11-21T18:40:48.870Z",
+    "sig": "38UpyVnLsTM34gQB1vaTOAxS_FFB1xgRu6-QBHXXS5ylVWZocUI-m7g8-_X8_nUiKNoK1GVfheAvrrWUNuTjAw"
+  }
+}

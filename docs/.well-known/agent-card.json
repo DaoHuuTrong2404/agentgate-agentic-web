@@ -1,0 +1,27 @@
+{
+  "name": "AgentGate Verified Commerce Gateway",
+  "description": "Open Agentic Web MVP 0.3 reference site with Ed25519 signed /.well-known/agent-actions.json and prompt-injection firewall.",
+  "url": "https://daohuutrong2404.github.io",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "verifiedActions": true
+  },
+  "authentication": {
+    "schemes": [
+      "byok-otari",
+      "ed25519-action-envelope"
+    ]
+  },
+  "skills": [
+    {
+      "id": "catalog_query",
+      "name": "Grounded Catalog Inspection"
+    },
+    {
+      "id": "verified_checkout",
+      "name": "Cryptographically Signed & Human-Confirmed Order"
+    }
+  ]
+}

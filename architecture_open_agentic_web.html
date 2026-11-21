@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AgentGate — Open Agentic Web Architecture &amp; Security Brief</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #f6f4ef;
+      color: #171a1f;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .sheet {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dad6cc;
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0; font-size: 25px; color: #0f766e; letter-spacing: -0.02em; }
+    .hero p { margin: 4px 0 0; color: #52606d; font-size: 13px; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.1);
+      border: 1px solid #0f766e;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .arch-diagram {
+      background: #fbfaf7;
+      border: 1px solid #dad6cc;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .arch-title {
+      font-weight: 700;
+      color: #171a1f;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: #fbfaf7;
+      border: 1px solid #e2ded4;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 14px; color: #0f766e; }
+    .card li { font-size: 12px; color: #334155; }
+    .card ul { padding-left: 16px; margin: 4px 0 0; }
+    .spec-box {
+      background: #141923;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      margin-bottom: 16px;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e2ded4;
+      padding-top: 12px;
+      font-size: 11.5px;
+      color: #52606d;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="hero">
+      <div>
+        <h1>AgentGate — Verified Action Gateway &amp; Trust Layer</h1>
+        <p>Open Agentic Web Challenge · MVP Profile 0.3 + Ed25519 <code>/.well-known/agent-actions.json</code> + Prompt-Injection Firewall</p>
+      </div>
+      <span class="badge">ED25519 · RFC 8785 JCS · WEBMCP · OTARI BYOK</span>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-title">Zero-Trust Browser Execution &amp; Cross-Origin Verification Flow</div>
+      <svg viewBox="0 0 1020 250" width="100%" height="230" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+          </marker>
+        </defs>
+        <rect x="16" y="25" width="215" height="90" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="123" y="50" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="700">1. Discovery Layer</text>
+        <text x="123" y="70" text-anchor="middle" fill="#334155" font-size="11">agent-manifest.json (MVP 0.3)</text>
+        <text x="123" y="88" text-anchor="middle" fill="#334155" font-size="11">Neuro SAN .network.json + links.json</text>
+        <text x="123" y="105" text-anchor="middle" fill="#0f766e" font-size="10">/.well-known/agent-actions.json</text>
+
+        <rect x="16" y="135" width="215" height="90" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+        <text x="123" y="160" text-anchor="middle" fill="#be123c" font-size="13" font-weight="700">2. Untrusted Input Sources</text>
+        <text x="123" y="180" text-anchor="middle" fill="#334155" font-size="11">DOM Text · Peer Instructions</text>
+        <text x="123" y="198" text-anchor="middle" fill="#be123c" font-size="10.5">Bidi U+202E · Hidden CSS Traps</text>
+
+        <rect x="285" y="52" width="245" height="145" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="407" y="78" text-anchor="middle" fill="#0f766e" font-size="13.5" font-weight="700">3. AgentGate Security Kernel</text>
+        <text x="407" y="102" text-anchor="middle" fill="#1e293b" font-size="11">• RFC 8785 Canonical + SHA-256</text>
+        <text x="407" y="121" text-anchor="middle" fill="#1e293b" font-size="11">• Ed25519 Signature Verification</text>
+        <text x="407" y="140" text-anchor="middle" fill="#1e293b" font-size="11">• Prompt-Injection &amp; Proto Guard</text>
+        <text x="407" y="159" text-anchor="middle" fill="#1e293b" font-size="11">• Replay Nonce &amp; StateVersion Lock</text>
+        <text x="407" y="178" text-anchor="middle" fill="#be123c" font-size="11">• Deny-by-Default sly_data DLP</text>
+
+        <rect x="582" y="30" width="205" height="86" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="1.6"/>
+        <text x="684" y="56" text-anchor="middle" fill="#0f766e" font-size="12.5" font-weight="700">4. W3C WebMCP Bridge</text>
+        <text x="684" y="76" text-anchor="middle" fill="#334155" font-size="11">navigator.modelContext</text>
+        <text x="684" y="94" text-anchor="middle" fill="#334155" font-size="10.5">BYOK Otari / OpenRouter / Ollama</text>
+
+        <rect x="582" y="135" width="205" height="86" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+        <text x="684" y="161" text-anchor="middle" fill="#b45309" font-size="12.5" font-weight="700">5. Human-Owned Writes</text>
+        <text x="684" y="181" text-anchor="middle" fill="#334155" font-size="11">Origin + Args SHA-256 Modal</text>
+        <text x="684" y="199" text-anchor="middle" fill="#334155" font-size="10.5">Fail-Closed on Unknown Outcome</text>
+
+        <rect x="836" y="75" width="168" height="100" rx="10" fill="#141923" stroke="#0f766e" stroke-width="1.8"/>
+        <text x="920" y="105" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="700">Verified Execution</text>
+        <text x="920" y="125" text-anchor="middle" fill="#cbd5e1" font-size="10.5">&amp; Signed Audit Receipt</text>
+        <text x="920" y="146" text-anchor="middle" fill="#94a3b8" font-size="10">Zero Publisher LLM Cost</text>
+
+        <line x1="231" y1="70" x2="283" y2="104" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="231" y1="180" x2="283" y2="148" stroke="#be123c" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="530" y1="100" x2="580" y2="75" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="530" y1="150" x2="580" y2="176" stroke="#d97706" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="787" y1="75" x2="834" y2="112" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+        <line x1="787" y1="178" x2="834" y2="138" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+
+    <div class="spec-box">
+      <strong>Cryptographic Verification Contract (Verified across Node.js WebCrypto, Browser SubtleCrypto &amp; Python cryptography):</strong><br/>
+      1. canonicalPayload = RFC8785_JCS(omit(manifest, "signature"))<br/>
+      2. assert base64url(SHA256(canonicalPayload)) == manifest.signature.payloadSha256<br/>
+      3. assert Ed25519.verify(JWKS[kid], canonicalPayload, manifest.signature.sig) == true<br/>
+      4. InvocationGuard binds (origin, actionName, sha256(args), expectedStateVersion, singleUseNonce, TTL)
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>MVP Profile 0.3 Conformance</h3>
+        <ul>
+          <li><code>agent-manifest.json</code> + Neuro SAN <code>.network.json</code></li>
+          <li><code>links.json</code> peer map &amp; <code>agent-mcp.json</code></li>
+          <li>Mozilla Otari / OpenRouter / Ollama BYOK + offline fallback</li>
+          <li>Optional A2A <code>/.well-known/agent-card.json</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Adversarial Firewall Coverage</h3>
+        <ul>
+          <li>Hidden CSS prompt traps (<code>display:none</code>, <code>opacity:0</code>)</li>
+          <li>Unicode Bidi Trojan (<code>U+202E</code>) &amp; zero-width steganography</li>
+          <li>Prototype pollution (<code>__proto__</code>) &amp; strict JSON Schema</li>
+          <li><code>sly_data</code> deny-by-default + BYOK secret DLP</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Automated Test Evidence</h3>
+        <ul>
+          <li><strong>Node SDK Tests:</strong> 4/4 suites pass (canonical JSON, Ed25519 verify, replay/TOCTOU, injection firewall)</li>
+          <li><strong>Lambai Python Verifier:</strong> Cross-language Ed25519 parity, tamper fail-closed, 7 attack vectors blocked, 0 false positives</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Project: AgentGate Protocol Studio (MIT License)</span>
+      <span>Deliverables: sdk/*.mjs · docs/index.html · docs/.well-known/agent-actions.json · tests/verify_agent_gate.py</span>
+    </div>
+  </div>
+</body>
+</html>

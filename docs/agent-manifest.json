@@ -1,0 +1,93 @@
+{
+  "brand": "AgentGate Nordic Gear Exchange",
+  "spec_profile": "worldwide-agentic-web/mvp-0.3",
+  "networks": [
+    {
+      "name": "agent_gate_commerce",
+      "front_man": "front_desk_coordinator",
+      "hocon": "./agent_gate_commerce.network.json",
+      "description": "Browse curated outdoor & dev hardware catalog, build a schema-validated cart, and verify checkout actions cryptographically.",
+      "tags": [
+        "agentgate",
+        "webmcp",
+        "ed25519-verified",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "What waterproof or lightweight items are in stock under $180?",
+        "Add 2 Summit Merino Hoodies to my cart and calculate the total.",
+        "Prepare a pickup order for Dao Huu Trong with verified human confirmation.",
+        "Delegate delivery tracking to the trusted peer courier network."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "supported_presets": [
+      {
+        "id": "otari",
+        "label": "Mozilla Otari",
+        "base_url": "https://api.otari.ai/api/v1",
+        "default_model": "alibaba/qwen3.8-flash"
+      },
+      {
+        "id": "openrouter",
+        "label": "OpenRouter BYOK",
+        "base_url": "https://openrouter.ai/api/v1",
+        "default_model": "google/gemini-2.5-flash"
+      },
+      {
+        "id": "ollama",
+        "label": "Local Ollama",
+        "base_url": "http://127.0.0.1:11434/v1",
+        "default_model": "qwen3:8b"
+      }
+    ]
+  },
+  "allowed_peers": [
+    "https://courier-peer.agenticweb.example"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [
+      "https://untrusted-scraper.invalid"
+    ],
+    "allowed_sly_fields": {
+      "https://courier-peer.agenticweb.example": [
+        "shippingCity",
+        "postalZone"
+      ]
+    },
+    "note": "Private context (sly_data) is deny-by-default across origins; BYOK keys never leave the caller LLM router."
+  },
+  "agent_mcp": {
+    "protocol": "agentgate-webmcp/v1",
+    "network": "agent_gate_commerce",
+    "front_man": "front_desk_coordinator",
+    "webmcp_bridge": true,
+    "available": true
+  },
+  "verified_actions": {
+    "manifest_url": "./.well-known/agent-actions.json",
+    "jwks_url": "./.well-known/jwks.json",
+    "algorithm": "EdDSA",
+    "canonicalization": "RFC8785-JCS"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "get_catalog_state",
+      "add_to_cart",
+      "set_cart",
+      "submit_verified_order"
+    ]
+  }
+}

@@ -69,9 +69,166 @@
 	let lastOrder = null;
 	let tamperedMode = false;
 	let generatedActionsJson = null;
+	let activeByokKey = "";
+	let chatMessages = [];
+	let chatInitialized = false;
+	const MAX_AGENT_STEPS = 10;
 
 	const auditEl = document.getElementById("audit-terminal");
 	const redteamEl = document.getElementById("redteam-terminal");
+	const chatLogEl = document.getElementById("agent-chat-log");
+
+	function appendChat(role, text) {
+		if (!chatLogEl) return;
+		if (!chatInitialized) {
+			chatLogEl.textContent = "";
+			chatInitialized = true;
+		}
+		const row = document.createElement("div");
+		row.className = "chat-msg";
+		row.style.marginBottom = "6px";
+		row.textContent = `${role}: ${text}`;
+		chatLogEl.appendChild(row);
+		chatLogEl.scrollTop = chatLogEl.scrollHeight;
+	}
+
+	function resolveRouterFromKey(byokKey, preset) {
+		const defaultBase =
+			BUNDLE.agentManifest?.llm_router?.base_url ||
+			"https://api.otari.ai/api/v1";
+		const defaultModel =
+			BUNDLE.networkDef?.llm_config?.model_name || "alibaba/qwen3.8-flash";
+		if (byokKey.startsWith("otk_v1_eu_")) {
+			return {
+				id: "otari_eu",
+				baseUrl: "https://eu.api.otari.ai/api/v1",
+				model: "alibaba/qwen3.8-flash",
+			};
+		}
+		if (byokKey.startsWith("otk_")) {
+			return {
+				id: "otari",
+				baseUrl: "https://api.otari.ai/api/v1",
+				model: "alibaba/qwen3.8-flash",
+			};
+		}
+		if (byokKey.startsWith("sk-or-")) {
+			return {
+				id: "openrouter",
+				baseUrl: "https://openrouter.ai/api/v1",
+				model: "google/gemma-4-31b-it",
+			};
+		}
+		if (
+			byokKey.startsWith("sk-proj-") ||
+			(byokKey.startsWith("sk-") && !byokKey.startsWith("sk-ant-"))
+		) {
+			return {
+				id: "openai",
+				baseUrl: "https://api.openai.com/v1",
+				model: "gpt-5.5",
+			};
+		}
+		if (byokKey.startsWith("AIza")) {
+			return {
+				id: "gemini",
+				baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+				model: "models/gemini-3.8-flash",
+			};
+		}
+		if (byokKey.startsWith("gsk_")) {
+			return {
+				id: "groq",
+				baseUrl: "https://api.groq.com/openai/v1",
+				model: "llama-3.3-70b-versatile",
+			};
+		}
+		if (byokKey.startsWith("hf_")) {
+			return {
+				id: "huggingface",
+				baseUrl: "https://router.huggingface.co/v1",
+				model: "Qwen/Qwen2.5-7B-Instruct",
+			};
+		}
+		if (preset && preset !== "simulator") {
+			const cfg = (
+				BUNDLE.agentManifest?.llm_router?.supported_presets || []
+			).find((x) => x.id === preset);
+			if (cfg) {
+				return {
+					id: cfg.id,
+					baseUrl: cfg.base_url,
+					model: cfg.default_model || defaultModel,
+				};
+			}
+		}
+		return {
+			id: "otari",
+			baseUrl: defaultBase,
+			model: defaultModel,
+		};
+	}
+
+	function syncPresetFromKey(byokKey) {
+		const presetEl = document.getElementById("router-preset");
+		if (!presetEl || !byokKey) return;
+		if (byokKey.startsWith("otk_")) {
+			presetEl.value = "otari";
+		} else if (byokKey.startsWith("sk-or-")) {
+			presetEl.value = "openrouter";
+		} else if (presetEl.value === "simulator") {
+			presetEl.value = "otari";
+		}
+	}
+
+	function buildNetworkSystemPrompt() {
+		const tools = BUNDLE.networkDef?.tools || [];
+		const frontName =
+			BUNDLE.agentManifest?.networks?.[0]?.front_man ||
+			"front_desk_coordinator";
+		const frontAgent = tools.find((t) => t.name === frontName) || tools[0];
+		const specialists = tools
+			.filter((t) => t.name !== frontAgent?.name)
+			.map((t) => `${t.name}: ${t.instructions || ""}`)
+			.filter(Boolean);
+		const parts = [
+			BUNDLE.networkDef?.instructions_prefix,
+			BUNDLE.networkDef?.aaosa_instructions,
+			frontAgent?.instructions,
+			specialists.length ? `Specialists:\n${specialists.join("\n")}` : "",
+		].filter(Boolean);
+		return parts.join("\n\n");
+	}
+
+	function buildOpenAiTools() {
+		const actionTools = (BUNDLE.signedActions?.actions || []).map((a) => ({
+			type: "function",
+			function: {
+				name: a.name,
+				description: `[effect:${a.effect}] ${a.description}`,
+				parameters: a.inputSchema,
+			},
+		}));
+		actionTools.push({
+			type: "function",
+			function: {
+				name: "courier_peer_delivery_tracker",
+				description:
+					"Hand off to the https://courier-peer.agenticweb.example/delivery_tracker partner site to check delivery status (asks visitor consent first; sly_data DLP enforced).",
+				parameters: {
+					type: "object",
+					properties: {
+						inquiry: {
+							type: "string",
+							description: "Delivery tracking request for the partner network.",
+						},
+					},
+					required: ["inquiry"],
+				},
+			},
+		});
+		return actionTools;
+	}
 
 	function appendLog(el, kind, obj) {
 		const cls = /REJECT|FAIL|DENI|BLOCK|CANCEL/i.test(kind)
@@ -95,12 +252,19 @@
 			);
 			modal.classList.add("open");
 
+			const onKeyDown = (e) => {
+				if (e.key === "Escape") {
+					cleanup(false);
+				}
+			};
 			const cleanup = (decision) => {
 				modal.classList.remove("open");
+				document.removeEventListener("keydown", onKeyDown);
 				document.getElementById("btn-confirm-approve").onclick = null;
 				document.getElementById("btn-confirm-deny").onclick = null;
 				resolve(decision);
 			};
+			document.addEventListener("keydown", onKeyDown);
 			document.getElementById("btn-confirm-approve").onclick = () =>
 				cleanup(true);
 			document.getElementById("btn-confirm-deny").onclick = () =>
@@ -259,54 +423,178 @@
 	}
 
 	async function runAgentPrompt(rawPrompt) {
-		const scan = SDK.scanUntrustedContent(rawPrompt, "visitor_prompt");
+		const promptText = String(rawPrompt ?? "").trim();
+		if (!promptText) return;
+		const promptInput = document.getElementById("agent-prompt");
+		if (promptInput) promptInput.value = "";
+
+		const scan = SDK.scanUntrustedContent(promptText, "visitor_prompt");
 		if (scan.blocked) {
+			appendChat("Firewall", "Blocked untrusted prompt payload.");
 			appendLog(auditEl, "FIREWALL_BLOCKED_PROMPT", scan.findings);
 			return;
 		}
 
-		const preset = document.getElementById("router-preset").value;
-		const byokKey = document.getElementById("byok-key").value.trim();
+		appendChat("You", scan.sanitizedText);
 
-		if (preset !== "simulator" && byokKey) {
-			const cfg = BUNDLE.agentManifest.llm_router.supported_presets.find(
-				(x) => x.id === preset,
-			);
+		const preset = document.getElementById("router-preset").value;
+		const typedKey = document.getElementById("byok-key").value.trim();
+		const byokKey = typedKey || activeByokKey;
+
+		if (byokKey) {
+			activeByokKey = byokKey;
+			syncPresetFromKey(byokKey);
+			const router = resolveRouterFromKey(byokKey, preset);
+			const systemPrompt = buildNetworkSystemPrompt();
+			const tools = buildOpenAiTools();
+
+			if (!chatMessages.length || chatMessages[0].role !== "system") {
+				chatMessages = [{ role: "system", content: systemPrompt }];
+			} else if (chatMessages.length > 24) {
+				const tail = chatMessages.slice(-16);
+				const firstUserIdx = tail.findIndex((m) => m.role === "user");
+				chatMessages = [
+					{ role: "system", content: systemPrompt },
+					...(firstUserIdx >= 0 ? tail.slice(firstUserIdx) : []),
+				];
+			}
+			chatMessages.push({ role: "user", content: scan.sanitizedText });
+
 			appendLog(auditEl, "BYOK_ROUTER_CALL", {
-				router: cfg.base_url,
-				model: cfg.default_model,
+				router: router.baseUrl,
+				model: router.model,
 				keyPresent: true,
 			});
+
 			try {
-				const resp = await fetch(`${cfg.base_url}/chat/completions`, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Authorization: `Bearer ${byokKey}`,
-					},
-					body: JSON.stringify({
-						model: cfg.default_model,
-						messages: [
-							{
-								role: "system",
-								content:
-									"You are AgentGate front_desk_coordinator. Summarize grounded catalog options concisely.",
-							},
-							{
-								role: "user",
-								content: `${scan.sanitizedText}\nCatalog: ${JSON.stringify(CATALOG)}`,
-							},
-						],
-					}),
-				});
-				const data = await resp.json();
-				appendLog(auditEl, "BYOK_RESPONSE", {
-					reply: data.choices?.[0]?.message?.content || data,
-				});
-				return;
+				for (let step = 0; step < MAX_AGENT_STEPS; step++) {
+					const resp = await fetch(`${router.baseUrl}/chat/completions`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${byokKey}`,
+						},
+						body: JSON.stringify({
+							model: router.model,
+							messages: chatMessages,
+							tools,
+							tool_choice: "auto",
+						}),
+					});
+					if (!resp.ok) {
+						const errBody = await resp.text().catch(() => "");
+						const errMsg = `Router returned HTTP ${resp.status}${errBody ? `: ${errBody.slice(0, 200)}` : ""}`;
+						appendChat("Error", errMsg);
+						appendLog(auditEl, "BYOK_ROUTER_FAIL", {
+							status: resp.status,
+							detail: errBody.slice(0, 200),
+						});
+						return;
+					}
+					const data = await resp.json();
+					const msg = data.choices?.[0]?.message;
+					if (!msg) {
+						appendChat("Error", "Router returned no assistant message.");
+						appendLog(auditEl, "BYOK_ROUTER_FAIL", {
+							reason: "EMPTY_MESSAGE",
+						});
+						return;
+					}
+
+					if (Array.isArray(msg.tool_calls) && msg.tool_calls.length > 0) {
+						chatMessages.push({
+							role: "assistant",
+							content: msg.content ?? null,
+							tool_calls: msg.tool_calls,
+						});
+						for (const tc of msg.tool_calls) {
+							const fnName = tc?.function?.name || "";
+							let parsedArgs = {};
+							try {
+								parsedArgs = tc?.function?.arguments
+									? JSON.parse(tc.function.arguments)
+									: {};
+							} catch (_) {
+								parsedArgs = {};
+							}
+							let toolContent;
+							if (fnName === "courier_peer_delivery_tracker") {
+								const approved = await requestHumanConfirm({
+									origin: BUNDLE.origin,
+									actionName: "courier_peer_delivery_tracker",
+									partner:
+										"https://courier-peer.agenticweb.example/delivery_tracker",
+									effect: "write",
+									args: parsedArgs,
+								});
+								if (!approved) {
+									appendLog(auditEl, "USER_DECLINED_PARTNER", {
+										partner:
+											"https://courier-peer.agenticweb.example/delivery_tracker",
+									});
+									toolContent = JSON.stringify({
+										status: "declined",
+										message:
+											"The user declined contacting partner https://courier-peer.agenticweb.example/delivery_tracker. Nothing was sent.",
+									});
+								} else {
+									const partnerAccess = runtime.checkPeerOriginAccess(
+										"https://courier-peer.agenticweb.example/delivery_tracker",
+										{ shippingCity: "Can Tho", postalZone: "900000" },
+									);
+									toolContent = JSON.stringify({
+										status: "ok",
+										partnerAccess,
+									});
+								}
+							} else {
+								const res = await runtime.invokeAction(fnName, parsedArgs, {
+									privateJwk: BUNDLE.demoSandboxPrivateJwk,
+								});
+								if (res.ok) {
+									toolContent = JSON.stringify({
+										status: "ok",
+										result: res.result,
+										receipt: res.receipt,
+									});
+								} else if (res.error === "USER_CANCELLED_ACTION") {
+									toolContent = JSON.stringify({
+										status: "declined",
+										message: `The user declined ${fnName}. Nothing was sent.`,
+									});
+								} else {
+									toolContent = JSON.stringify({
+										status: "error",
+										error: res.error,
+										details: res.details,
+									});
+								}
+							}
+							chatMessages.push({
+								role: "tool",
+								tool_call_id: tc.id,
+								content: toolContent,
+							});
+						}
+						continue;
+					}
+
+					const replyText =
+						typeof msg.content === "string"
+							? msg.content
+							: JSON.stringify(msg.content ?? "");
+					chatMessages.push({ role: "assistant", content: replyText });
+					appendChat("Agent", replyText);
+					appendLog(auditEl, "BYOK_RESPONSE", { reply: replyText });
+					return;
+				}
+				appendChat("Error", "Reached maximum agent tool-calling steps.");
+				appendLog(auditEl, "BYOK_MAX_STEPS", { maxSteps: MAX_AGENT_STEPS });
 			} catch (err) {
-				appendLog(auditEl, "BYOK_FALLBACK_TO_LOCAL", { reason: err.message });
+				appendChat("Error", `Router request failed: ${err.message}`);
+				appendLog(auditEl, "BYOK_ROUTER_FAIL", { reason: err.message });
 			}
+			return;
 		}
 
 		// Zero-Key Grounded Planner (deterministic tool planner for instant evaluation)
@@ -320,10 +608,16 @@
 						lower.includes(p.sku) ||
 						lower.includes(p.name.toLowerCase().split(" ")[1]),
 				)?.sku || "merino-hoodie";
-			await runtime.invokeAction(
+			const res = await runtime.invokeAction(
 				"add_to_cart",
 				{ sku, quantity: qty },
 				{ privateJwk: BUNDLE.demoSandboxPrivateJwk },
+			);
+			appendChat(
+				"Agent (Offline)",
+				res.ok
+					? `Added ${qty} × ${sku} to your cart (stateVersion ${res.result.stateVersion}).`
+					: `Action cancelled or rejected: ${res.error}`,
 			);
 		} else if (lower.includes("checkout") || lower.includes("order")) {
 			if (!cart.length) {
@@ -333,7 +627,7 @@
 					{ privateJwk: BUNDLE.demoSandboxPrivateJwk },
 				);
 			}
-			await runtime.invokeAction(
+			const res = await runtime.invokeAction(
 				"submit_verified_order",
 				{
 					customerName:
@@ -343,11 +637,18 @@
 				},
 				{ privateJwk: BUNDLE.demoSandboxPrivateJwk },
 			);
+			appendChat(
+				"Agent (Offline)",
+				res.ok
+					? `Order ${res.result.orderId} confirmed ($${res.result.totalUsd}).`
+					: `Checkout cancelled or rejected: ${res.error}`,
+			);
 		} else {
 			const res = await runtime.invokeAction("get_catalog_state", {});
 			const under180 = (res.result?.catalog || [])
 				.filter((x) => x.price < 180)
 				.map((x) => `${x.name} ($${x.price})`);
+			appendChat("Agent (Offline)", `In stock under $180: ${under180.join(", ")}`);
 			appendLog(auditEl, "CATALOG_AGENT_ANSWER", { under180 });
 		}
 	}
@@ -405,15 +706,54 @@
 		appendLog(auditEl, "SLY_DATA_EGRESS_AUDIT", res);
 	});
 
+	const byokKeyInput = document.getElementById("byok-key");
+	if (byokKeyInput) {
+		const handleKeyUpdate = () => {
+			const val = byokKeyInput.value.trim();
+			activeByokKey = val;
+			if (val) syncPresetFromKey(val);
+		};
+		byokKeyInput.addEventListener("input", handleKeyUpdate);
+		byokKeyInput.addEventListener("change", handleKeyUpdate);
+	}
+	const saveKeyBtn = document.getElementById("btn-save-key");
+	if (saveKeyBtn) {
+		saveKeyBtn.addEventListener("click", () => {
+			const val = document.getElementById("byok-key").value.trim();
+			activeByokKey = val;
+			if (val) {
+				syncPresetFromKey(val);
+				const router = resolveRouterFromKey(
+					val,
+					document.getElementById("router-preset").value,
+				);
+				appendLog(auditEl, "BYOK_KEY_READY", {
+					router: router.baseUrl,
+					model: router.model,
+					keyPresent: true,
+				});
+			} else {
+				appendLog(auditEl, "BYOK_KEY_CLEARED", { keyPresent: false });
+			}
+		});
+	}
+
 	document.querySelectorAll("[data-prompt]").forEach((b) => {
 		b.addEventListener("click", () => {
-			document.getElementById("agent-prompt").value = b.dataset.prompt;
 			runAgentPrompt(b.dataset.prompt);
 		});
 	});
 	document.getElementById("btn-run-agent").addEventListener("click", () => {
 		runAgentPrompt(document.getElementById("agent-prompt").value);
 	});
+	document
+		.getElementById("agent-prompt")
+		.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" && !e.shiftKey) {
+				e.preventDefault();
+				runAgentPrompt(e.target.value);
+			}
+		});
 
 	// Tab 2: Red-Team Arena
 	const ATTACKS = {

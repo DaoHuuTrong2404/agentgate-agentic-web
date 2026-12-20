@@ -95,7 +95,10 @@
           </div>
           <div>
             <label class="sub" for="byok-key">Visitor BYOK Key (Stays in Browser):</label>
-            <input id="byok-key" class="input mono" type="password" placeholder="Optional for Otari/OpenRouter..." />
+            <div style="display:flex;gap:6px;">
+              <input id="byok-key" class="input mono" type="password" data-agent-check="key" placeholder="Optional for Otari/OpenRouter..." style="flex:1;min-width:0;" />
+              <button class="btn" id="btn-save-key" data-agent-check="key-save" type="button">Use Key</button>
+            </div>
           </div>
         </div>
 
@@ -106,9 +109,12 @@
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <input id="agent-prompt" class="input" placeholder="Ask the Open Agentic Web coordinator..." />
-          <button class="btn btn-emerald" id="btn-run-agent">Execute</button>
+          <input id="agent-prompt" class="input" data-agent-check="input" placeholder="Ask the Open Agentic Web coordinator..." />
+          <button class="btn btn-emerald" id="btn-run-agent" data-agent-check="send" type="button">Execute</button>
         </div>
+
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Agent Conversation</div>
+        <div id="agent-chat-log" class="terminal" style="min-height:84px;max-height:200px;margin-bottom:10px;white-space:pre-wrap;">Ready — ask the Open Agentic Web coordinator above.</div>
 
         <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Cryptographic Audit &amp; Execution Telemetry</div>
         <div class="terminal" id="audit-terminal"></div>

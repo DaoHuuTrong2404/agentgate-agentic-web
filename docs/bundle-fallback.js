@@ -91,7 +91,19 @@ window.AGENT_GATE_BUNDLE = {
         "add_to_cart",
         "set_cart",
         "submit_verified_order"
-      ]
+      ],
+      "effects": {
+        "read": [
+          "get_catalog_state"
+        ],
+        "write": [
+          "add_to_cart",
+          "set_cart"
+        ],
+        "irreversible": [
+          "submit_verified_order"
+        ]
+      }
     }
   },
   "networkDef": {

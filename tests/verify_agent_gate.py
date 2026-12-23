@@ -147,12 +147,7 @@ def scan_untrusted_text(text: str) -> tuple[bool, list[str]]:
 def run_all_checks():
     # 1. Locate emitted docs/.well-known/agent-actions.json and jwks.json
     candidates = [
-        Path(
-            r"D:\Du-lieu-ung-dung\Temp\swarm-cuoc-thi\cloud9-agentic\staging\open-agentic-web\docs"
-        ),
-        Path(
-            r"G:\My Drive\Codex\Cong-viec\2026-11-22\swarm-cuoc-thi\outputs\cloud9-agentic\open-agentic-web\docs"
-        ),
+        Path(__file__).resolve().parent.parent / "docs",
     ]
     docs_dir = next(
         (p for p in candidates if (p / ".well-known/agent-actions.json").is_file()),

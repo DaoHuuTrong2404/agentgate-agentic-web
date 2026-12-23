@@ -1,8 +1,26 @@
 # AgentGate — AgentManifest & Verified Action Gateway (`/.well-known/agent-actions.json`)
 
+[![CI](https://github.com/DaoHuuTrong2404/agentgate-agentic-web/actions/workflows/ci.yml/badge.svg)](https://github.com/DaoHuuTrong2404/agentgate-agentic-web/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/DaoHuuTrong2404/agentgate-agentic-web)](https://github.com/DaoHuuTrong2404/agentgate-agentic-web/releases/tag/v1.0.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9)](https://daohuutrong2404.github.io/agentgate-agentic-web/)
+[![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-10b981)](sdk/)
+
 > **Open Agentic Web Challenge** (`cognizant-agenticweb.devpost.com`) — Open-Source Protocol Extension, Zero-Dependency SDK, & Live Agentic Website conforming to **Worldwide Agentic Web MVP Profile 0.3**.
 
 **AgentGate** turns any static or dynamic website into a cryptographically verifiable, prompt-injection-resistant Open Agentic Website. It layers **RFC 8785 Canonical Ed25519 Manifest Signatures**, **Replay-Resistant Action Invocation Envelopes**, **Multi-Layer Prompt-Injection & `sly_data` DLP Firewalls**, and a **W3C WebMCP (`navigator.modelContext`) Bridge** directly atop Cognizant AI Lab's `agent-manifest.json` + Neuro SAN `.network.json` + Mozilla Otari BYOK standard.
+
+## Quick Start
+
+```bash
+git clone https://github.com/DaoHuuTrong2404/agentgate-agentic-web.git
+cd agentgate-agentic-web
+node --test tests/test_sdk.mjs
+```
+
+Try the interactive studio directly in your browser: **[daohuutrong2404.github.io/agentgate-agentic-web](https://daohuutrong2404.github.io/agentgate-agentic-web/)**.
+
+See [PROTOCOL_SPEC.md](PROTOCOL_SPEC.md) for the wire format, [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, [SECURITY.md](SECURITY.md) for private vulnerability reporting, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ---
 
